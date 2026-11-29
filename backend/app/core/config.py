@@ -1,7 +1,7 @@
 from functools import lru_cache
 from typing import Literal
 
-from pydantic import field_validator
+from pydantic import field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 EnvironmentName = Literal["development", "test", "production"]
@@ -53,6 +53,12 @@ class Settings(BaseSettings):
     mfa_rate_limit_ip_attempts: int = 20
     mfa_rate_limit_account_attempts: int = 10
 
+    # DEVELOPMENT ONLY. Comma-separated account emails (or "*" for every
+    # account) that sign in without the MFA step. Honoured only when
+    # environment == "development"; ignored in test; the app refuses to
+    # start if it is set in production. See docs/DEV_MFA_BYPASS.md.
+    dev_mfa_bypass_emails: str = ""
+
     @property
     def alembic_database_url(self) -> str:
         """Use the deploy-only database identity when one is supplied."""
@@ -71,6 +77,27 @@ class Settings(BaseSettings):
             "prod": "production",
         }
         return aliases.get(normalized, normalized)
+
+    @model_validator(mode="after")
+    def refuse_mfa_bypass_outside_development(self) -> "Settings":
+        if self.is_production and self.dev_mfa_bypass_emails.strip():
+            raise ValueError(
+                "DACQUA_DEV_MFA_BYPASS_EMAILS is a development-only setting "
+                "and must not be set in production. Remove it from the "
+                "production environment file."
+            )
+        return self
+
+    @property
+    def dev_mfa_bypass_entries(self) -> frozenset[str]:
+        """Bypass list in effect; always empty outside development."""
+        if not self.is_development:
+            return frozenset()
+        return frozenset(
+            entry.strip().lower()
+            for entry in self.dev_mfa_bypass_emails.split(",")
+            if entry.strip()
+        )
 
     @property
     def is_development(self) -> bool:

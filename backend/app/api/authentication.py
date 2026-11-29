@@ -70,6 +70,8 @@ from app.services.mfa import (
     generate_recovery_codes,
     generate_totp_secret,
     hash_recovery_code,
+    mfa_bypassed_in_development,
+    session_needs_mfa,
     user_requires_mfa,
     verify_totp,
 )
@@ -242,10 +244,10 @@ def authentication_status(
             email_verification_required=True,
         )
 
-    if (
-        user_requires_mfa(user)
-        and session_record.mfa_verified_at
-        is None
+    if session_needs_mfa(
+        user,
+        session_record.mfa_verified_at,
+        settings,
     ):
         profile = db.get(
             UserMfa,
@@ -273,6 +275,11 @@ def authentication_status(
         authenticated=True,
         email=user.email,
         email_verified=email_verified,
+        mfa_bypassed_in_development=(
+            user_requires_mfa(user)
+            and session_record.mfa_verified_at is None
+            and mfa_bypassed_in_development(user, settings)
+        ),
         roles=[
             assignment.role.value
             for assignment in user.roles
@@ -498,11 +505,17 @@ def login(
     requires_mfa = user_requires_mfa(
         user
     )
+    mfa_bypassed = requires_mfa and mfa_bypassed_in_development(
+        user,
+        settings,
+    )
 
     record_audit_event(
         db,
         action=(
-            "authentication.password_succeeded"
+            "authentication.mfa_bypassed_development"
+            if mfa_bypassed
+            else "authentication.password_succeeded"
             if requires_mfa
             else "authentication.succeeded"
         ),

@@ -1,3 +1,4 @@
+import logging
 from collections.abc import Awaitable, Callable
 from uuid import uuid4
 
@@ -43,6 +44,27 @@ async def request_id_middleware(
     return response
 
 
+logger = logging.getLogger("dacqua.security")
+
+
+def warn_about_dev_mfa_bypass(settings) -> None:
+    """Make the development-only MFA bypass impossible to miss at startup."""
+    if not settings.dev_mfa_bypass_emails.strip():
+        return
+    if settings.dev_mfa_bypass_entries:
+        accounts = ", ".join(sorted(settings.dev_mfa_bypass_entries))
+        logger.warning(
+            "DEVELOPMENT MFA BYPASS ACTIVE (DACQUA_DEV_MFA_BYPASS_EMAILS): "
+            "these accounts sign in without MFA: %s",
+            accounts,
+        )
+    else:
+        logger.warning(
+            "DACQUA_DEV_MFA_BYPASS_EMAILS is set but ignored: the bypass "
+            "only works when DACQUA_ENVIRONMENT=development.",
+        )
+
+
 def create_app(
     settings=None,
 ) -> FastAPI:
@@ -51,6 +73,8 @@ def create_app(
         if settings is not None
         else get_settings()
     )
+
+    warn_about_dev_mfa_bypass(resolved_settings)
 
     docs_enabled = (
         not resolved_settings.is_production

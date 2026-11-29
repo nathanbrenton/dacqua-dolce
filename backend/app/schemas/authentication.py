@@ -45,6 +45,8 @@ class AuthenticationStatus(BaseModel):
     email_verification_required: bool = False
     mfa_required: bool = False
     mfa_enrollment_required: bool = False
+    # Development only: signed in without MFA via DACQUA_DEV_MFA_BYPASS_EMAILS.
+    mfa_bypassed_in_development: bool = False
 
 
 class EmailVerificationCompleteRequest(BaseModel):

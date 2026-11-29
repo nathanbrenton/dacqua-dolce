@@ -26,6 +26,12 @@ Tests set `DACQUA_ENVIRONMENT=test` before application imports so test audit
 events and future environment-aware behavior are distinguishable from local
 development.
 
+The development-only MFA bypass (`DACQUA_DEV_MFA_BYPASS_EMAILS`) depends on
+this identity. It works only in `development`, is ignored in `test`, and the
+backend refuses to start with it set in `production`. `deploy_release.sh` and
+`verify_host_baseline.sh` also fail if it's in the production env files. See
+`docs/DEV_MFA_BYPASS.md`.
+
 ## Frontend identity
 
 Frontend build identity is separate from Vite's build mode.

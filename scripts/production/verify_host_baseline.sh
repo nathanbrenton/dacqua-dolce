@@ -62,6 +62,14 @@ else
     echo "FAIL: DACQUA_ENVIRONMENT must be exactly production"
     FAILED=1
   fi
+
+  if grep -Eq '^[[:space:]]*(export[[:space:]]+)?DACQUA_DEV_MFA_BYPASS_EMAILS=' \
+    "${BACKEND_ENV_FILE}"; then
+    echo "FAIL: DACQUA_DEV_MFA_BYPASS_EMAILS is development-only and must not be in ${BACKEND_ENV_FILE}"
+    FAILED=1
+  else
+    echo "PASS: no development MFA bypass configured"
+  fi
 fi
 echo
 echo "===== LISTENERS ====="

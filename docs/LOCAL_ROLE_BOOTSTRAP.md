@@ -59,7 +59,9 @@ Legacy `manager` assignments remain accepted for ordinary Operations access
 during transition, but the role cannot be newly assigned. Do not use `manager`
 for new fixtures or staff provisioning.
 
-Privileged accounts remain subject to the application's MFA policy.
+Privileged accounts remain subject to the application's MFA policy. In local
+development only, `DACQUA_DEV_MFA_BYPASS_EMAILS` can let chosen accounts skip
+MFA (see `docs/DEV_MFA_BYPASS.md`). Production refuses to start with it set.
 
 ## Web-managed roles
 

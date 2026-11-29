@@ -15,7 +15,7 @@ from app.models.identity import (
     UserStatus,
 )
 from app.services.mfa import (
-    user_requires_mfa,
+    session_needs_mfa,
 )
 from app.services.sessions import (
     hash_session_token,
@@ -114,10 +114,10 @@ def get_current_user(
             ),
         )
 
-    if (
-        user_requires_mfa(user)
-        and current_session.mfa_verified_at
-        is None
+    if session_needs_mfa(
+        user,
+        current_session.mfa_verified_at,
+        settings,
     ):
         raise HTTPException(
             status_code=(

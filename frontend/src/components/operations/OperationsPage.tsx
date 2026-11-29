@@ -64,7 +64,9 @@ import {
 type OperationsPageProps = {
   roles: string[];
   currentUserEmail: string | null;
+  mfaBypassedInDevelopment: boolean;
   onNavigate: (path: string) => void;
+  onSignOut: () => void;
   appearance: AppearanceMode;
   logoVariant: LogoVariantId;
   developerControlsOpen: boolean;
@@ -161,7 +163,9 @@ function replaceProduct(
 export function OperationsPage({
   roles,
   currentUserEmail,
+  mfaBypassedInDevelopment,
   onNavigate,
+  onSignOut,
   appearance,
   logoVariant,
   developerControlsOpen,
@@ -552,6 +556,14 @@ export function OperationsPage({
             <span title={currentUserEmail ?? undefined}>
               {currentUserEmail ?? "Operations user"}
             </span>
+            {mfaBypassedInDevelopment ? (
+              <span
+                className="operations-mfa-bypass-badge"
+                title="Signed in without MFA because DACQUA_DEV_MFA_BYPASS_EMAILS lists this account. Development only."
+              >
+                MFA bypassed — development
+              </span>
+            ) : null}
           </div>
 
           <button
@@ -568,6 +580,14 @@ export function OperationsPage({
             onClick={() => onNavigate("/account")}
           >
             Account
+          </button>
+
+          <button
+            type="button"
+            className="operations-action operations-header-button"
+            onClick={onSignOut}
+          >
+            Sign Out
           </button>
         </div>
       </header>

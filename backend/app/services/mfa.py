@@ -47,6 +47,35 @@ def user_requires_mfa(
     )
 
 
+def mfa_bypassed_in_development(
+    user: User,
+    settings: Settings,
+) -> bool:
+    """True when DACQUA_DEV_MFA_BYPASS_EMAILS lets this account skip MFA.
+
+    Development only: Settings.dev_mfa_bypass_entries is empty in test and
+    production, and production refuses to start with the setting present.
+    The account's MFA enrolment is left untouched.
+    """
+    entries = settings.dev_mfa_bypass_entries
+    if not entries:
+        return False
+    return "*" in entries or user.email.strip().lower() in entries
+
+
+def session_needs_mfa(
+    user: User,
+    mfa_verified_at: datetime | None,
+    settings: Settings,
+) -> bool:
+    """True when this session must still pass the MFA step."""
+    return (
+        user_requires_mfa(user)
+        and mfa_verified_at is None
+        and not mfa_bypassed_in_development(user, settings)
+    )
+
+
 def _fernet(
     settings: Settings,
 ) -> Fernet:

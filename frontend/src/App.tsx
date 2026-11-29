@@ -773,7 +773,13 @@ export function App() {
             <LazyOperationsPage
               roles={account?.roles ?? []}
               currentUserEmail={account?.email ?? null}
+              mfaBypassedInDevelopment={
+                account?.mfa_bypassed_in_development === true
+              }
               onNavigate={navigate}
+              onSignOut={() => {
+                void signOut();
+              }}
               appearance={appearance}
               logoVariant={logoVariant}
               developerControlsOpen={

@@ -80,6 +80,14 @@ Frontend developer-only controls remain governed by
 `VITE_DEVELOPER_MODE=true`, which is a capability flag rather than an
 environment identity. `VITE_APP_ENVIRONMENT` defaults to `development` locally.
 
+### Development-only MFA bypass
+
+`DACQUA_DEV_MFA_BYPASS_EMAILS` in `backend/.env` takes a comma-separated list
+of account emails, or `*` for every account. Listed accounts sign in without
+MFA, and the backend must be restarted after changing it. It only works when
+`DACQUA_ENVIRONMENT=development`: test ignores it, and production refuses to
+start. See `docs/DEV_MFA_BYPASS.md`.
+
 
 ## Local PostgreSQL least-privilege model
 

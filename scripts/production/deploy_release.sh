@@ -211,6 +211,16 @@ fi
 
 echo "PASS: production environment identity = production"
 
+# The development-only MFA bypass must never reach production. The backend
+# also refuses to start with it set; this fails the deploy before that point.
+if [ -n "${DACQUA_DEV_MFA_BYPASS_EMAILS:-}" ] \
+  || grep -Eq '^[[:space:]]*(export[[:space:]]+)?DACQUA_DEV_MFA_BYPASS_EMAILS=' \
+    "${ENV_FILE}" "${MIGRATION_ENV_FILE}"; then
+  fail "DACQUA_DEV_MFA_BYPASS_EMAILS is development-only; remove it from the production environment files"
+fi
+
+echo "PASS: no development MFA bypass configured"
+
 # Stage the optional public Turnstile site key for the immutable frontend build.
 # The build key may be present before server enforcement is activated.
 TURNSTILE_SITE_KEY=""

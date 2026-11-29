@@ -6,6 +6,9 @@ export type AuthenticationStatus = {
   email_verification_required: boolean;
   mfa_required: boolean;
   mfa_enrollment_required: boolean;
+  // Development only: signed in without MFA via DACQUA_DEV_MFA_BYPASS_EMAILS.
+  // Optional so an older backend reply still type-checks.
+  mfa_bypassed_in_development?: boolean;
 };
 
 export type MfaEnrollmentResponse = {

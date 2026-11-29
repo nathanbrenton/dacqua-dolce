@@ -46,6 +46,10 @@ const EMPTY_EQUIPMENT_DRAFT: EquipmentDraft = {
   nextServiceDueOn: "",
 };
 
+function countLabel(count: number, singular: string, plural: string): string {
+  return `${count} ${count === 1 ? singular : plural}`;
+}
+
 type CustomersWorkspaceProps = {
   hidden: boolean;
   customers: OperationsCustomer[];
@@ -171,28 +175,10 @@ export function CustomersWorkspace({
       aria-label="Customer accounts"
       hidden={hidden}
     >
-    <details
+    <div
       id="customer-roster"
-      className="operations-section operations-disclosure"
+      className="operations-section operations-customer-roster"
     >
-      <summary className="operations-disclosure-summary">
-        <span>
-          <strong>Accounts & address book</strong>
-          <small>Customer roster</small>
-        </span>
-      </summary>
-
-      <div className="operations-disclosure-content">
-
-      <div className="operations-section-heading">
-        <p className="eyebrow">Customer Roster</p>
-        <h2>Accounts &amp; address book</h2>
-        <p>
-          Registered customer accounts, saved addresses, and installed equipment.
-          Profile and address information remains read-only here.
-        </p>
-      </div>
-
       <label
         className={
           "operations-field "
@@ -240,28 +226,35 @@ export function CustomersWorkspace({
             const addressCount = customer.addresses.length;
             const orderCount = customerOrders.length;
 
+            const activeEquipmentCount =
+              customer.equipment.filter((item) => item.active).length;
+
             return (
-              <article
+              <details
                 key={customer.id}
+                className="operations-customer-entry"
+              >
+                <summary className="operations-customer-entry-summary">
+                  <span className="operations-customer-entry-name">
+                    <strong>{fullName || customer.email}</strong>
+                    {fullName ? <small>{customer.email}</small> : null}
+                  </span>
+                  <span className="operations-customer-entry-counts">
+                    {countLabel(addressCount, "address", "addresses")}
+                    {" · "}
+                    {countLabel(orderCount, "order", "orders")}
+                    {" · "}
+                    {countLabel(activeEquipmentCount, "system", "systems")}
+                  </span>
+                  <span className="operations-account-status">
+                    {customer.status}
+                  </span>
+                </summary>
+
+              <article
                 className="operations-customer operations-account-workspace"
               >
                 <section className="operations-account-identity">
-                  <div className="operations-account-heading">
-                    <div>
-                      <p className="product-meta">
-                        Customer account
-                      </p>
-
-                      <h3>
-                        {fullName || customer.email}
-                      </h3>
-                    </div>
-
-                    <span className="operations-account-status">
-                      {customer.status}
-                    </span>
-                  </div>
-
                   <div className="operations-account-contact">
                     <div>
                       <span>Email</span>
@@ -301,7 +294,7 @@ export function CustomersWorkspace({
                     </div>
                     <div>
                       <span>Installed equipment</span>
-                      <strong>{customer.equipment.filter((item) => item.active).length}</strong>
+                      <strong>{activeEquipmentCount}</strong>
                     </div>
                     <div>
                       <span>Customer since</span>
@@ -463,13 +456,13 @@ export function CustomersWorkspace({
                   ) : null}
                 </section>
               </article>
+              </details>
             );
           })}
         </div>
       )}
 
-      </div>
-    </details>
+    </div>
 
     </section>
   );

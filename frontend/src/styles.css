@@ -2663,6 +2663,83 @@ textarea:focus-visible {
   gap: 8px;
 }
 
+/* Customers tab: each account is a collapsible row (name, counts, status). */
+.operations-customer-roster {
+  padding-top: 8px;
+}
+
+.operations-customer-entry {
+  background: var(--surface-2);
+  border: 1px solid var(--hairline);
+}
+
+.operations-customer-entry-summary {
+  display: grid;
+  grid-template-columns: 1rem minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+}
+
+.operations-customer-entry-summary::-webkit-details-marker {
+  display: none;
+}
+
+.operations-customer-entry-summary::before {
+  content: "▸";
+  color: var(--accent);
+  font-size: 1.05rem;
+  line-height: 1;
+  transition: transform 140ms ease;
+}
+
+.operations-customer-entry[open] > .operations-customer-entry-summary::before {
+  transform: rotate(90deg);
+}
+
+.operations-customer-entry-summary:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: -3px;
+}
+
+.operations-customer-entry-name {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.operations-customer-entry-name strong {
+  overflow-wrap: anywhere;
+  font-size: 1.02rem;
+}
+
+.operations-customer-entry-name small,
+.operations-customer-entry-counts {
+  color: var(--ink-muted);
+  font-size: var(--type-small);
+  overflow-wrap: anywhere;
+}
+
+.operations-customer-entry > .operations-customer {
+  background: transparent;
+  border: 0;
+  border-top: 1px solid var(--hairline);
+}
+
+@media (max-width: 760px) {
+  .operations-customer-entry-summary {
+    grid-template-columns: 1rem minmax(0, 1fr) auto;
+  }
+
+  .operations-customer-entry-counts {
+    grid-column: 2 / -1;
+    grid-row: 2;
+  }
+}
+
 .operations-customer {
   display: grid;
   grid-template-columns:
@@ -4005,6 +4082,19 @@ textarea:focus-visible {
   font-size: var(--type-small);
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* Development-only MFA bypass notice (DACQUA_DEV_MFA_BYPASS_EMAILS). */
+.operations-header-identity .operations-mfa-bypass-badge {
+  max-width: none;
+  margin-top: 2px;
+  padding: 2px 8px;
+  border: 1px solid var(--warning-border);
+  border-radius: 999px;
+  background: var(--warning-surface);
+  color: var(--warning-text);
+  font-size: 0.78rem;
+  font-weight: 700;
 }
 
 .operations-header-button {

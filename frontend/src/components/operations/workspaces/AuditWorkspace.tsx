@@ -27,6 +27,7 @@ const AUDIT_ACTION_LABELS: Record<string, string> = {
   "authentication.email_verification_completed": "Email verification completed",
   "authentication.email_verification.failed": "Email verification failed",
   "authentication.logout": "Signed out",
+  "authentication.mfa_bypassed_development": "MFA bypassed (development)",
   "authentication.session_revoked": "Session revoked",
   "cart.item_added": "Cart item added",
   "cart.item_removed": "Cart item removed",

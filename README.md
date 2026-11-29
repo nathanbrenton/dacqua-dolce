@@ -117,3 +117,7 @@ Open the application in a browser:
 The Vite development server serves the frontend and forwards application API requests to the FastAPI backend.
 
 > Run backend commands from `backend/` so the backend loads its local environment configuration correctly.
+
+### Skipping MFA locally (development only)
+
+Manager, administrator and developer accounts need MFA to sign in. To let chosen accounts skip it while developing, add `DACQUA_DEV_MFA_BYPASS_EMAILS=<email>,<email>` (or `*` for every account) to `backend/.env` and restart the backend. It only works when `DACQUA_ENVIRONMENT=development`, and production refuses to start with it set. While it's on, the backend prints a warning at startup, Operations shows a "MFA bypassed — development" badge, and each bypassed sign-in is recorded in the Audit log. Full details: `docs/DEV_MFA_BYPASS.md`.

@@ -56,6 +56,11 @@ every session. To work within that window:
   Browser pane with `navigate` instead.
 - The Operations page needs a signed-in operations role. Local dev users come
   from `backend/app/cli/bootstrap_dev_users.py` (see `docs/LOCAL_ROLE_BOOTSTRAP.md`).
+- MFA bypass (development only): `DACQUA_DEV_MFA_BYPASS_EMAILS=<emails or *>`
+  in `backend/.env`, then restart the backend. Listed accounts sign in without
+  MFA. Test ignores it and production refuses to start with it; the deploy
+  script and host check fail if it's in the production env files. Only the
+  user edits `backend/.env`. Details: `docs/DEV_MFA_BYPASS.md`.
 
 ## Checks
 
