@@ -175,7 +175,15 @@ server {
             "public, immutable";
     }
 
+    # index.html (and the other files at the site root) must be rechecked on
+    # every visit, or browsers (Safari above all) keep showing the previous
+    # release: index.html names that release's /assets/ files. "expires epoch"
+    # sends Cache-Control: no-cache, so a browser revalidates with the ETag and
+    # usually gets a 304. Use "expires", not add_header: an add_header here
+    # would drop the server-level security headers (CSP, HSTS, ...).
     location / {
         try_files $uri $uri/ /index.html;
+
+        expires epoch;
     }
 }
