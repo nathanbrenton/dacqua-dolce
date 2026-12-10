@@ -7,8 +7,8 @@
   - Product pages: on the row with "← All systems", at the right-hand end.
   - Narrower than 1024px it shows the icon only (labelled "Share" for screen readers), in both places. On portrait phones the home header shows it beside Menu.
   - It opens a small "Share this page" panel just below that row:
-    - **Share using your device**: the browser's own share sheet (Messages, Mail, AirDrop and so on). Shown only where the browser offers one (iPhone, Android, Safari on Mac and some others).
-    - **Copy link**: the button reads "Link copied" for a few seconds. If the browser blocks clipboard access, an older copy method is tried. If that fails too, the address is selected and a note says it's ready to copy.
+    - **Send by text, email…**: the device's own share menu (Messages, Mail, AirDrop, WhatsApp and so on). Shown only where the browser offers one (iPhone, Android, Safari on Mac and some others; not Firefox on desktop).
+    - **Copy link**: a "Link copied!" toast appears and the button reads "Link copied" for a few seconds. The copy happens immediately within the click (selection plus the `copy` event's clipboard data), which Safari requires and Chrome, Firefox, Edge and DuckDuckGo also allow. If that is refused, the Clipboard API is tried. If both fail, the address is selected and a note says it's ready to copy.
     - **QR code**: scanned with another phone's camera, it opens the same page. Always dark on white, so it scans in dark appearance too. In landscape it sits to the right of the buttons, so the panel fits on one screen.
   - Keyboard and screen readers: the panel is a labelled dialog. Opening it moves focus to the first option. Escape or Close returns focus to Share. Clicking outside the panel, or tabbing out of it, closes it. On the home header, opening it also closes the phone Menu.
 - **The shared link** is always the public address, never the address in the browser. It is `https://dacquadolce.com` plus the current page for public pages: home, `/support`, `/privacy`, `/terms` and `/systems/<slug>`. Query strings (tracking tags) and `#` fragments are always dropped. Operations, account, password-reset and email-verification pages share the home page instead.
@@ -72,3 +72,11 @@ After a rollback, the home header and product pages have no Share button. Nothin
   - **Copy link and share sheet**: Copy link copied `https://dacquadolce.com/`, and the device share sheet received `{ title: "D'Acqua Dolce", url: "https://dacquadolce.com/" }`. Both were checked with stand-ins for the browser APIs, because the preview browser blocks the clipboard and has no share sheet.
 - Still to check on a real iPhone after deployment: the share sheet, Copy link, and scanning the QR code from a second phone.
 - Not checked: the signed-in home header in landscape. That header already has the most buttons; the icon-only Share adds 44px to it.
+
+## Follow-up fix (2026-12-10): Copy link in Safari, toast, clearer share label
+
+- **Bug:** Copy link didn't copy in Safari (Mac and iPhone). It tried the Clipboard API first and only fell back after an `await`, by which time Safari no longer counts the click as user activity. The fallback also selected a read-only textarea, which iPhones ignore.
+- **Fix:** `copyDuringClick` in `ShareButton.tsx` copies synchronously inside the click: it selects the address in a hidden span and sets `text/plain` in the `copy` event, then runs `execCommand("copy")`. The Clipboard API is now the second attempt; manual selection remains the last resort.
+- **Toast:** a successful copy shows the site's existing success toast, "Link copied!" (`useToast` from `components/toast/ToastProvider.tsx`). The duplicate status line under the button was removed; the failure note stays.
+- **Label:** "Share using your device" is now "Send by text, email…", which says what the device share menu is for.
+- **Checked:** Chromium (browser pane), locally: the system clipboard held `https://dacquadolce.com/` after clicking, and the toast appeared. Safari, Firefox and DuckDuckGo could not be run on the development Mac (no Xcode or WebKit test browser; the installed Firefox test build doesn't match Playwright). Check those on real devices after deployment.

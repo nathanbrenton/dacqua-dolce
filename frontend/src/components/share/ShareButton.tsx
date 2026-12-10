@@ -20,6 +20,8 @@ import {
 } from "react";
 import { QRCodeSVG } from "qrcode.react";
 
+import { useToast } from "../toast/ToastProvider";
+
 import { displayUrl, shareableUrl } from "./shareLink";
 
 type CopyState = "idle" | "copied" | "failed";
@@ -33,24 +35,59 @@ function canUseNativeShare(url: string): boolean {
     || navigator.canShare({ url });
 }
 
-/** The pre-Clipboard-API way to copy: select hidden text and run "copy". */
-function copyWithSelection(text: string, host: HTMLElement): boolean {
+/**
+ * Copies `text` right away, inside the click. Safari (Mac and iPhone) only
+ * allows a copy while the click is still being handled, so this must run
+ * before any `await`. It selects the text in a hidden span (iPhones ignore
+ * `select()` on a read-only textarea) and also sets the clipboard data in the
+ * `copy` event, which is what Safari and Chrome actually write.
+ */
+function copyDuringClick(text: string, host: HTMLElement): boolean {
+  const selection = window.getSelection();
+  if (selection === null) {
+    return false;
+  }
+
   const previousFocus = document.activeElement;
-  const field = document.createElement("textarea");
-  field.value = text;
-  field.setAttribute("readonly", "");
-  field.style.position = "fixed";
-  field.style.opacity = "0";
-  // Inside the panel, so focusing it doesn't count as leaving the panel.
-  host.append(field);
-  field.select();
+  const holder = document.createElement("span");
+  holder.textContent = text;
+  holder.setAttribute("aria-hidden", "true");
+  Object.assign(holder.style, {
+    position: "fixed",
+    top: "0",
+    left: "0",
+    opacity: "0",
+    pointerEvents: "none",
+    whiteSpace: "pre",
+    userSelect: "text",
+    webkitUserSelect: "text",
+  });
+  // Inside the panel, so the selection doesn't count as leaving the panel.
+  host.append(holder);
+
+  let wroteData = false;
+  function handleCopy(event: ClipboardEvent) {
+    if (event.clipboardData !== null) {
+      event.clipboardData.setData("text/plain", text);
+      event.preventDefault();
+      wroteData = true;
+    }
+  }
+
+  const range = document.createRange();
+  range.selectNodeContents(holder);
+  selection.removeAllRanges();
+  selection.addRange(range);
+  document.addEventListener("copy", handleCopy);
 
   try {
-    return document.execCommand("copy");
+    return document.execCommand("copy") || wroteData;
   } catch {
     return false;
   } finally {
-    field.remove();
+    document.removeEventListener("copy", handleCopy);
+    selection.removeAllRanges();
+    holder.remove();
     if (previousFocus instanceof HTMLElement) {
       previousFocus.focus();
     }
@@ -66,6 +103,7 @@ export function ShareButton({
 }) {
   const [open, setOpen] = useState(false);
   const [copyState, setCopyState] = useState<CopyState>("idle");
+  const toast = useToast();
 
   const panelId = useId();
   const headingId = useId();
@@ -133,25 +171,33 @@ export function ShareButton({
     };
   }, [copyState]);
 
-  async function copyLink() {
-    try {
-      await navigator.clipboard.writeText(url);
-      setCopyState("copied");
-      return;
-    } catch {
-      // Older browsers and some embedded views refuse the Clipboard API.
-    }
+  function copied() {
+    setCopyState("copied");
+    toast.success("Link copied!");
+  }
 
-    if (rootRef.current !== null && copyWithSelection(url, rootRef.current)) {
-      setCopyState("copied");
-      return;
-    }
-
+  function couldNotCopy() {
     // Leave the address selected so it can be copied by hand.
     if (urlRef.current !== null) {
       window.getSelection()?.selectAllChildren(urlRef.current);
     }
     setCopyState("failed");
+  }
+
+  /** Not async: the first attempt has to happen inside the click (Safari). */
+  function copyLink() {
+    if (rootRef.current !== null && copyDuringClick(url, rootRef.current)) {
+      copied();
+      return;
+    }
+
+    // Some embedded browsers refuse the old way but allow the Clipboard API.
+    if (typeof navigator.clipboard?.writeText === "function") {
+      navigator.clipboard.writeText(url).then(copied, couldNotCopy);
+      return;
+    }
+
+    couldNotCopy();
   }
 
   async function shareWithDevice() {
@@ -250,7 +296,7 @@ export function ShareButton({
                   void shareWithDevice();
                 }}
               >
-                Share using your device
+                Send by text, email…
               </button>
             ) : null}
 
@@ -259,9 +305,7 @@ export function ShareButton({
               type="button"
               className="share-panel-action"
               data-copied={copyState === "copied" ? "true" : undefined}
-              onClick={() => {
-                void copyLink();
-              }}
+              onClick={copyLink}
             >
               {copyState === "copied" ? "Link copied" : "Copy link"}
             </button>
@@ -271,11 +315,9 @@ export function ShareButton({
               role="status"
               data-state={copyState}
             >
-              {copyState === "copied"
-                ? "Link copied to the clipboard."
-                : copyState === "failed"
-                  ? "Couldn't copy automatically. The address above is selected, ready to copy."
-                  : ""}
+              {copyState === "failed"
+                ? "Couldn't copy automatically. The address above is selected, ready to copy."
+                : ""}
             </p>
           </div>
 
