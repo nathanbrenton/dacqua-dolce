@@ -7451,7 +7451,8 @@ button.product-detail-main-image {
 
 @media (min-width: 901px) and (min-height: 600px) {
   /* Tighter gap under the back link so more of the window goes to the image. */
-  .text-button:has(+ .product-detail) {
+  .text-button:has(+ .product-detail),
+  .detail-toolbar:has(+ .product-detail) > .text-button {
     margin-bottom: clamp(12px, 2.5vh, 28px);
   }
 
@@ -7870,7 +7871,8 @@ img[data-logo-variant^="monochrome"] {
     padding-top: 12px;
   }
 
-  .text-button:has(+ .product-detail) {
+  .text-button:has(+ .product-detail),
+  .detail-toolbar:has(+ .product-detail) > .text-button {
     margin-bottom: 8px;
   }
 }
@@ -8677,4 +8679,286 @@ img[data-logo-variant^="monochrome"] {
     align-items: center;
     min-height: 44px;
   }
+}
+
+/* ==========================================================================
+ * Share button (2026-12-09) — every Share style on the site lives here.
+ *
+ * One component (`components/share/ShareButton.tsx`) is used on the home
+ * header and on product pages; it is deliberately not on Operations. Its
+ * panel offers the device share sheet (where offered), Copy link and a QR
+ * code.
+ *
+ * 1. Look: the button and panel, the same everywhere. Change the look here.
+ * 2. Anchor: `.share-anchor` marks the row the panel drops down from. The
+ *    panel spans to that row's right edge, so it always fits the page.
+ * 3. Placements: only where the button sits in each row.
+ * ========================================================================== */
+
+/* 1. Look ------------------------------------------------------------------ */
+.share-control {
+  display: flex;
+  align-items: center;
+}
+
+.share-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 14px;
+  color: var(--ink);
+  background: transparent;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-button);
+  font-size: var(--type-ui-base);
+}
+
+.share-toggle:hover,
+.share-toggle[aria-expanded="true"] {
+  border-color: currentColor;
+}
+
+.share-toggle-icon {
+  flex: 0 0 auto;
+}
+
+.share-panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 40;
+  width: min(100%, 380px);
+  max-height: calc(100vh - var(--header-height) - 24px);
+  max-height: calc(100dvh - var(--header-height) - 24px);
+  overflow-y: auto;
+  padding: 18px 20px 20px;
+  color: var(--ink);
+  background: var(--surface-elevated);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-dialog);
+  box-shadow: var(--shadow-overlay);
+}
+
+.share-panel[hidden] {
+  display: none;
+}
+
+.share-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.share-panel-title {
+  margin: 0;
+  font-family: var(--font-ui);
+  font-size: var(--type-ui-base);
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.share-panel-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin: -10px -12px -10px 0;
+  padding: 0;
+  color: var(--ink-muted);
+  background: transparent;
+  border: 0;
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+.share-panel-close:hover {
+  color: var(--ink);
+}
+
+.share-panel-url {
+  margin: 4px 0 16px;
+  color: var(--ink-muted);
+  font-size: var(--type-small);
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+.share-panel-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: stretch;
+  gap: 18px;
+}
+
+.share-panel-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.share-panel-action {
+  min-height: 44px;
+  padding: 10px 16px;
+  color: var(--action-text);
+  background: var(--action);
+  border: 1px solid var(--action);
+  border-radius: var(--radius-button);
+  font-size: var(--type-ui-base);
+}
+
+.share-panel-action + .share-panel-action {
+  color: var(--ink);
+  background: transparent;
+  border-color: var(--hairline);
+}
+
+.share-panel-action[data-copied="true"] {
+  border-color: currentColor;
+}
+
+/* "Copied" is shown on the button; the status line only appears on failure. */
+.share-panel-status {
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: var(--type-small);
+}
+
+.share-panel-status:not([data-state="failed"]) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Always dark-on-white with a quiet zone, so it scans in dark appearance too. */
+.share-panel-qr {
+  justify-self: center;
+  padding: 8px;
+  background: #ffffff;
+  border-radius: 8px;
+  line-height: 0;
+}
+
+.share-panel-qr svg {
+  display: block;
+  width: 168px;
+  height: 168px;
+}
+
+.share-panel-qr-hint {
+  margin: -8px 0 0;
+  color: var(--ink-muted);
+  font-size: var(--type-small);
+  text-align: center;
+}
+
+/* Below full desktop width Share shows its icon only (the home header is busy
+ * there), and every placement follows so it looks the same everywhere. */
+@media (max-width: 1023px) {
+  .share-toggle {
+    justify-content: center;
+    width: 44px;
+    padding: 0;
+  }
+
+  .share-toggle-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/* Landscape phones: QR on the right, so the panel fits one short screen. */
+@media (max-height: 500px) and (min-width: 721px) {
+  .share-panel {
+    top: calc(100% + 4px);
+    width: min(100%, 420px);
+    padding: 14px 16px 16px;
+  }
+
+  .share-panel-url {
+    margin-bottom: 10px;
+  }
+
+  .share-panel-body {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "actions qr"
+      "hint qr";
+    align-items: start;
+    gap: 10px 16px;
+  }
+
+  .share-panel-actions {
+    grid-area: actions;
+  }
+
+  .share-panel-qr {
+    grid-area: qr;
+  }
+
+  .share-panel-qr svg {
+    width: 136px;
+    height: 136px;
+  }
+
+  .share-panel-qr-hint {
+    grid-area: hint;
+    margin: 0;
+    text-align: left;
+  }
+}
+
+/* 2. Anchor --------------------------------------------------------------- */
+.share-anchor {
+  position: relative;
+}
+
+/* 3. Placements ----------------------------------------------------------- */
+
+/* Home header, desktop: logo on the left; navigation and Share on the right. */
+@media (min-width: 721px) {
+  .site-header > nav {
+    margin-left: auto;
+  }
+
+  .site-header > .share-control {
+    margin-left: -12px;
+  }
+}
+
+/* Home header, portrait phones: icon-only Share just left of Menu. */
+@media (max-width: 720px) {
+  .site-header > .share-control {
+    order: 1;
+    margin-left: auto;
+  }
+
+  .site-header > .site-nav-toggle {
+    order: 2;
+  }
+
+  .site-header > nav {
+    order: 3;
+  }
+}
+
+/* Product pages: "← All systems" on the left, Share on the right. */
+.detail-toolbar {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.detail-toolbar > .share-control {
+  flex: 0 0 auto;
 }

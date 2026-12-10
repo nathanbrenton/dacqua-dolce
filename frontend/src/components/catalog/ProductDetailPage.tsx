@@ -25,6 +25,7 @@ import { PreviewProductImage } from "./PreviewProductImage";
 import { ApprovedMediaImage } from "./ApprovedMediaImage";
 import { approvedLandingPhoto, resolveApprovedGallery, type TankFinish, type PhotoSource } from "./productMediaRegistry";
 import { ProductImageLightbox } from "./ProductImageLightbox";
+import { ShareButton } from "../share/ShareButton";
 import { clackConceptImageForOrderNo } from "./clackConceptImage";
 import { HarmonyCartridgeConfigurator } from "./HarmonyCartridgeConfigurator";
 import { PURELINE_HOUSINGS, harmonyHousingCountForSku, type PurelineHousingPosition, type PurelineHousingChoice, type PurelineHousingSelections } from "./harmonyCartridges";
@@ -517,15 +518,19 @@ export function ProductDetailPage({
         tabIndex={-1}
         className="detail-shell"
       >
-        <button
-          type="button"
-          className="text-button"
-          onClick={() => {
-            onNavigate("/");
-          }}
-        >
-          ← All systems
-        </button>
+        <div className="detail-toolbar share-anchor">
+          <button
+            type="button"
+            className="text-button"
+            onClick={() => {
+              onNavigate("/");
+            }}
+          >
+            ← All systems
+          </button>
+
+          <ShareButton path={`/systems/${encodeURIComponent(slug)}`} />
+        </div>
 
         <section className="product-detail">
           <div className="product-detail-gallery">

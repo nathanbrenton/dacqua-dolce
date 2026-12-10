@@ -51,6 +51,9 @@ import {
   DeveloperControls,
 } from "./components/developer/DeveloperControls";
 import {
+  ShareButton,
+} from "./components/share/ShareButton";
+import {
   WaterProblemsSection,
 } from "./components/home/WaterProblemsSection";
 import {
@@ -886,7 +889,7 @@ export function App() {
           className="site-shell"
           tabIndex={-1}
         >
-          <header className="site-header">
+          <header className="site-header share-anchor">
             <a
               className="brand-logo-link"
               href="#"
@@ -1018,6 +1021,13 @@ export function App() {
                 </div>
               )}
             </nav>
+
+            <ShareButton
+              path={path}
+              onOpen={() => {
+                setPrimaryNavOpen(false);
+              }}
+            />
           </header>
 
           <section className="hero">
