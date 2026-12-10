@@ -8968,3 +8968,63 @@ img[data-logo-variant^="monochrome"] {
 .detail-toolbar > .share-control {
   flex: 0 0 auto;
 }
+
+/* Floating bubbles (2026-12-10) — Aesthetic Lab demo option.
+ *
+ * One fixed canvas behind everything on public pages, one layer below the
+ * background logo: #root is the stacking context (PT54-G3), the logo sits at
+ * z-index -1 and the bubbles at -2. The canvas never takes clicks, taps,
+ * scrolling or text selection.
+ * The rim takes the theme's --accent and the highlight is white; the script
+ * (src/components/background/bubbleCanvas.ts) reads both properties and
+ * tints some bubbles with the accent's neighbours on the colour wheel.
+ * The opacity keeps the whole effect quiet.
+ */
+.site-floating-bubbles {
+  --bubble-rim: var(--accent);
+  --bubble-glint: #ffffff;
+
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: -2;
+  display: block;
+  width: 100%;
+  /* The tallest window height (phone toolbars hidden), so Safari showing or
+     hiding its toolbars doesn't resize the canvas while the page scrolls. */
+  height: 100vh;
+  height: 100lvh;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  opacity: 0.8;
+}
+
+html[data-appearance="dark"] .site-floating-bubbles {
+  opacity: 0.65;
+}
+
+/* With the background logo switched off, these full-page surfaces would cover the bubbles. */
+.site-floating-bubbles ~ :is(.support-page-route, .product-detail-route, .detail-shell) {
+  background: transparent;
+}
+
+/* Product pages: the page surface sits inside .product-detail-route, so the
+   rule above doesn't reach it. Clearing it while bubbles are on also shows
+   the background logo there (it is hidden on product pages otherwise). */
+.site-floating-bubbles ~ .product-detail-route > .detail-shell {
+  background: transparent;
+}
+
+@media print {
+  .site-floating-bubbles {
+    display: none;
+  }
+}
+
+.developer-controls .developer-floating-bubbles-note {
+  margin: 0 0 5px;
+  font-size: var(--type-small);
+  line-height: 1.4;
+  color: rgb(255 255 255 / 72%);
+}

@@ -12,6 +12,11 @@ import {
   saveBackgroundLogoVisible,
 } from "./theme/backgroundLogo";
 import {
+  type BubbleStyleId,
+  getInitialBubbleStyle,
+  saveBubbleStyle,
+} from "./theme/floatingBubbles";
+import {
   getCurrentAccount,
   logoutAccount,
   requestEmailVerification,
@@ -30,6 +35,9 @@ import {
 import {
   AuthDialog,
 } from "./components/auth/AuthDialog";
+import {
+  FloatingBubbles,
+} from "./components/background/FloatingBubbles";
 import {
   BrandLogo,
 } from "./components/brand/BrandLogo";
@@ -342,6 +350,13 @@ export function App() {
     getInitialBackgroundLogoVisible,
   );
 
+  const [
+    bubbleStyle,
+    setBubbleStyle,
+  ] = useState<BubbleStyleId>(
+    getInitialBubbleStyle,
+  );
+
   const [path, setPath] =
     useState(
       window.location.pathname,
@@ -389,6 +404,10 @@ export function App() {
   useEffect(() => {
     saveBackgroundLogoVisible(backgroundLogoVisible);
   }, [backgroundLogoVisible]);
+
+  useEffect(() => {
+    saveBubbleStyle(bubbleStyle);
+  }, [bubbleStyle]);
 
   useEffect(() => {
     void getBackendHealth()
@@ -645,6 +664,12 @@ export function App() {
   const showBackgroundLogo =
     backgroundLogoVisible && isBackgroundLogoAllowedPath(path);
 
+  // Same pages as the background logo, whether or not the logo is switched on.
+  const bubblePreset =
+    bubbleStyle !== "off" && isBackgroundLogoAllowedPath(path)
+      ? bubbleStyle
+      : null;
+
   return (
     <>
       <a
@@ -654,6 +679,9 @@ export function App() {
         Skip to main content
       </a>
 
+      {/* Bubbles first: they sit one layer behind the background logo. */}
+      {bubblePreset !== null ? <FloatingBubbles preset={bubblePreset} /> : null}
+
       {showBackgroundLogo ? (
         <div className="site-background-logo" aria-hidden="true" />
       ) : null}
@@ -661,6 +689,8 @@ export function App() {
       <DeveloperControls
         backgroundLogoVisible={backgroundLogoVisible}
         onBackgroundLogoChange={setBackgroundLogoVisible}
+        bubbleStyle={bubbleStyle}
+        onBubbleStyleChange={setBubbleStyle}
         photoSource={photoSource}
         onPhotoSourceChange={setPhotoSource}
         open={developerControlsOpen}

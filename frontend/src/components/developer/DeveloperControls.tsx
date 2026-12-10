@@ -11,6 +11,12 @@ import {
   type LogoVariantId,
 } from "../../theme/branding";
 import {
+  BUBBLE_STYLES,
+  type BubbleStyleId,
+  DEFAULT_BUBBLE_STYLE,
+  isBubbleStyleId,
+} from "../../theme/floatingBubbles";
+import {
   DEFAULT_THEME,
   isThemeId,
   THEMES,
@@ -26,6 +32,8 @@ import {
 type DeveloperControlsProps = {
   backgroundLogoVisible: boolean;
   onBackgroundLogoChange: (visible: boolean) => void;
+  bubbleStyle: BubbleStyleId;
+  onBubbleStyleChange: (style: BubbleStyleId) => void;
   open: boolean;
   onClose: () => void;
   photoSource: PhotoSource;
@@ -49,6 +57,8 @@ type DeveloperControlsProps = {
 export function DeveloperControls({
   backgroundLogoVisible,
   onBackgroundLogoChange,
+  bubbleStyle,
+  onBubbleStyleChange,
   open,
   onClose,
   photoSource,
@@ -193,6 +203,36 @@ export function DeveloperControls({
       </label>
       <p className="developer-background-logo-note">
         A fixed, decorative watermark on public pages. Hidden on Operations and Account pages.
+      </p>
+
+      <label htmlFor="developer-floating-bubbles">
+        Floating bubbles
+      </label>
+
+      <select
+        id="developer-floating-bubbles"
+        value={bubbleStyle}
+        onChange={(event) => {
+          const value = event.target.value;
+
+          onBubbleStyleChange(
+            isBubbleStyleId(value)
+              ? value
+              : DEFAULT_BUBBLE_STYLE,
+          );
+        }}
+      >
+        {BUBBLE_STYLES.map((option) => (
+          <option
+            key={option.id}
+            value={option.id}
+          >
+            {option.label}
+          </option>
+        ))}
+      </select>
+      <p className="developer-floating-bubbles-note">
+        Faint bubbles rising behind the background logo, in shades of the theme&apos;s accent. Public pages only; they stay still when the device asks for less motion.
       </p>
 
       <label htmlFor="developer-logo">
