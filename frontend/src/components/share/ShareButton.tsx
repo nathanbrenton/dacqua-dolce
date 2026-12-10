@@ -213,7 +213,10 @@ export function ShareButton({
       ref={rootRef}
       className="share-control"
       onBlur={(event) => {
-        // Tabbing out of the panel closes it, like the phone menu.
+        // Tabbing out of the panel closes it, like the phone menu. Clicks
+        // can't trigger this: they keep focus inside (the panel's tabIndex
+        // and the toggle's onMouseDown), and clicks outside are handled by
+        // the pointerdown listener.
         if (
           open
           && event.relatedTarget instanceof Node
@@ -230,6 +233,14 @@ export function ShareButton({
         aria-expanded={open}
         aria-controls={panelId}
         aria-haspopup="dialog"
+        // Safari doesn't focus a button that is clicked; it focuses the nearest
+        // focusable ancestor (the page's <main tabIndex={-1}>), which is
+        // outside this control, so the panel would close on mousedown and the
+        // click would reopen it. Keeping focus where it is lets the click
+        // toggle the panel in every browser.
+        onMouseDown={(event) => {
+          event.preventDefault();
+        }}
         onClick={() => {
           if (open) {
             close(false);
@@ -263,6 +274,13 @@ export function ShareButton({
         id={panelId}
         className="share-panel"
         role="dialog"
+        // Focusable (not in the tab order) so that a click anywhere in the
+        // panel keeps focus inside it. Safari, and DuckDuckGo on Apple
+        // devices, don't focus clicked buttons: without this, focus jumped to
+        // the page's <main tabIndex={-1}>, the onBlur rule on the wrapper
+        // closed the panel on mousedown, and Copy link / Send never got their
+        // click. Chromium focuses the button itself, so it hid the bug.
+        tabIndex={-1}
         aria-labelledby={headingId}
         hidden={!open}
       >

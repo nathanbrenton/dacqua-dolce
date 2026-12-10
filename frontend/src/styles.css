@@ -8744,6 +8744,12 @@ img[data-logo-variant^="monochrome"] {
   display: none;
 }
 
+/* The panel takes focus when something inside it that can't hold focus is
+   clicked (Safari, see ShareButton.tsx); it is never tabbed to, so no ring. */
+.share-panel:focus {
+  outline: none;
+}
+
 .share-panel-header {
   display: flex;
   align-items: center;

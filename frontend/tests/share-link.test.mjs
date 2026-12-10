@@ -53,6 +53,26 @@ const component = readFileSync(
 assert.match(component, /from "qrcode\.react"/);
 assert.doesNotMatch(component, /https?:\/\/(?!dacquadolce\.com)[a-z]/i);
 
+// Safari (and DuckDuckGo on Apple devices) don't focus a clicked button: focus
+// goes to the nearest focusable ancestor, the page's <main tabIndex={-1}>. The
+// panel closes when focus leaves it, so without these two the buttons never
+// got their click there (2026-12-10). Chromium focuses the button, so only a
+// check like this catches a regression.
+const panelTag = component.slice(
+  component.indexOf('className="share-panel"'),
+  component.indexOf('aria-labelledby={headingId}'),
+);
+assert.match(panelTag, /^\s*tabIndex=\{-1\}$/m, 'the panel must be focusable');
+const toggleTag = component.slice(
+  component.indexOf('className="share-toggle"'),
+  component.indexOf('<svg'),
+);
+assert.match(
+  toggleTag,
+  /onMouseDown=\{\(event\) => \{\s*event\.preventDefault\(\);/,
+  'the Share toggle must keep focus where it is on mousedown',
+);
+
 // Where the button appears: home header and product pages, never Operations.
 const srcRoot = new URL('../src/', import.meta.url);
 const read = (path) => readFileSync(new URL(path, srcRoot), 'utf8');

@@ -76,6 +76,7 @@ After a rollback, the home header and product pages have no Share button. Nothin
 ## Follow-up fix (2026-12-10): Copy link in Safari, toast, clearer share label
 
 - **Bug:** Copy link didn't copy in Safari (Mac and iPhone). It tried the Clipboard API first and only fell back after an `await`, by which time Safari no longer counts the click as user activity. The fallback also selected a read-only textarea, which iPhones ignore.
+- **Correction (later on 2026-12-10):** this was not why Copy link failed. The panel closed before the click reached its buttons in Safari and DuckDuckGo, because Safari doesn't focus clicked buttons. See `2026-12-10_SHARE_PANEL_SAFARI_FOCUS.md`. The synchronous copy below is still the right way to copy, so it stays.
 - **Fix:** `copyDuringClick` in `ShareButton.tsx` copies synchronously inside the click: it selects the address in a hidden span and sets `text/plain` in the `copy` event, then runs `execCommand("copy")`. The Clipboard API is now the second attempt; manual selection remains the last resort.
 - **Toast:** a successful copy shows the site's existing success toast, "Link copied!" (`useToast` from `components/toast/ToastProvider.tsx`). The duplicate status line under the button was removed; the failure note stays.
 - **Label:** "Share using your device" is now "Send by text, email…", which says what the device share menu is for.
